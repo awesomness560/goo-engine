@@ -10,7 +10,7 @@ set(INC_SYS
 
 set(SRC
   space_refboard.cc
-
+  refboard_ops.cc
   refboard_intern.hh
 )
 

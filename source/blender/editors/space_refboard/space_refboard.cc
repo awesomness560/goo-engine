@@ -6,7 +6,14 @@
  * Ref Board: space type, regions and registration.
  */
 
+#include "BKE_context.hh"
+#include "DNA_screen_types.h"
+#include "DNA_userdef_types.h"
+#include "DNA_view2d_types.h"
+#include "DNA_windowmanager_types.h"
 #include "MEM_guardedalloc.h"
+
+#include "GPU_immediate.hh"
 
 #include "BLI_listbase.h"
 #include "BLI_string.h"
@@ -22,6 +29,8 @@
 
 #include "BLO_read_write.hh"
 
+#include "UI_view2d.hh"
+#include "WM_api.hh"
 #include "WM_types.hh"
 
 #include "refboard_intern.hh"
@@ -47,6 +56,26 @@ static SpaceLink *refboard_create(const ScrArea * /*area*/, const Scene * /*scen
   region = BKE_area_region_new();
   BLI_addtail(&srb->regionbase, region);
   region->regiontype = RGN_TYPE_WINDOW;
+
+  region->v2d.tot.xmin = -12.8f * U.widget_unit;
+  region->v2d.tot.ymin = -12.8f * U.widget_unit;
+  region->v2d.tot.xmax = 38.4f * U.widget_unit;
+  region->v2d.tot.ymax = 38.4f * U.widget_unit;
+
+  region->v2d.cur = region->v2d.tot;
+
+  region->v2d.min[0] = 1.0f;
+  region->v2d.min[1] = 1.0f;
+
+  region->v2d.max[0] = 32000.0f;
+  region->v2d.max[1] = 32000.0f;
+
+  region->v2d.minzoom = 0.05f;
+  region->v2d.maxzoom = 2.31f;
+
+  region->v2d.scroll = (V2D_SCROLL_RIGHT | V2D_SCROLL_BOTTOM);
+  region->v2d.keepzoom = V2D_LIMITZOOM | V2D_KEEPASPECT;
+  region->v2d.keeptot = 0;
 
   return reinterpret_cast<SpaceLink *>(srb);
 }
@@ -99,9 +128,41 @@ static void refboard_header_region_init(wmWindowManager * /*wm*/, ARegion *regio
 /** \name Main region
  * \{ */
 
-static void refboard_main_region_draw(const bContext * /*C*/, ARegion * /*region*/)
+static void refboard_main_region_draw(const bContext *C, ARegion *region)
 {
+  View2D *v2d = &region->v2d;
+
+  // Set theme to node editor
+  bThemeState theme_state;
+  UI_Theme_Store(&theme_state);
+  UI_SetTheme(SPACE_NODE, RGN_TYPE_WINDOW);
+
   UI_ThemeClearColor(TH_BACK);
+
+  UI_view2d_view_ortho(v2d);
+
+  const int grid_levels = UI_GetThemeValueType(TH_NODE_GRID_LEVELS, SPACE_NODE);
+  UI_view2d_dot_grid_draw(v2d, TH_GRID, (20.0f * UI_SCALE_FAC), grid_levels);
+
+  uint pos = GPU_vertformat_attr_add(immVertexFormat(), "pos", GPU_COMP_F32, 2, GPU_FETCH_FLOAT);
+  immBindBuiltinProgram(GPU_SHADER_3D_UNIFORM_COLOR);
+
+  immUniformColor4f(0.4f, 1.0f, 0.6f, 1.0f);
+  immRectf(pos, 200.0f, 200.0f, 400.0f, 400.0f);
+
+  UI_view2d_view_restore(C);
+
+  UI_Theme_Restore(&theme_state);
+}
+
+static void refboard_main_region_init(wmWindowManager * /* wm */, ARegion *region)
+{
+  UI_view2d_region_reinit(&region->v2d, V2D_COMMONVIEW_CUSTOM, region->winx, region->winy);
+}
+
+static void refboard_operatortypes()
+{
+  WM_operatortype_append(REFBOARD_OT_view_reset);
 }
 
 /** \} */
@@ -122,11 +183,14 @@ void register_spacetype()
   st->duplicate = refboard_duplicate;
   st->blend_read_data = refboard_blend_read_data;
   st->blend_write = refboard_blend_write;
+  st->operatortypes = refboard_operatortypes;
 
   /* Main region. */
   ARegionType *art = MEM_cnew<ARegionType>("refboard main region");
   art->regionid = RGN_TYPE_WINDOW;
   art->draw = refboard_main_region_draw;
+  art->init = refboard_main_region_init;
+  art->keymapflag = ED_KEYMAP_VIEW2D;
   BLI_addhead(&st->regiontypes, art);
 
   /* Header region. */
