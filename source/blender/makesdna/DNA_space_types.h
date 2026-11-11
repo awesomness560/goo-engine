@@ -1924,6 +1924,31 @@ typedef struct SpaceStatusBar {
 /** \} */
 
 /* -------------------------------------------------------------------- */
+/** \name Ref Board
+ * REFBOARD: implementation lives in editors/space_refboard/.
+ * \{ */
+
+typedef struct SpaceRefBoard {
+  SpaceLink *next, *prev;
+  /** Storage of regions for inactive spaces. */
+  ListBase regionbase;
+  char spacetype;
+  char link_flag;
+  char _pad0[6];
+  /* End 'SpaceLink' header. */
+
+  int flag;
+  /** Name of the board (Text datablock) shown in this editor. */
+  char board_name[64];
+  char _pad1[4];
+
+  /** Not saved: cleared in blend_read_data. */
+  struct SpaceRefBoard_Runtime *runtime;
+} SpaceRefBoard;
+
+/** \} */
+
+/* -------------------------------------------------------------------- */
 /** \name Spreadsheet
  * \{ */
 
@@ -2127,9 +2152,10 @@ typedef enum eSpace_Type {
   SPACE_CLIP = 20,
   SPACE_TOPBAR = 21,
   SPACE_STATUSBAR = 22,
-  SPACE_SPREADSHEET = 23
+  SPACE_SPREADSHEET = 23,
+  SPACE_REFBOARD = 30,
 
-#define SPACE_TYPE_NUM (SPACE_SPREADSHEET + 1)
+#define SPACE_TYPE_NUM (SPACE_REFBOARD + 1)
 } eSpace_Type;
 
 /* use for function args */

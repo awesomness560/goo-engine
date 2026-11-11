@@ -485,6 +485,7 @@ void uiTemplateStatusInfo(uiLayout *layout, bContext *C)
       }
       const char *status_info_d_txt = ED_info_statusbar_string_ex(
           bmain, scene, view_layer, STATUSBAR_SHOW_VERSION);
+      uiItemL(row, "Awesome ver.", ICON_NONE);
       uiItemL(row, status_info_d_txt, ICON_NONE);
     }
     return;

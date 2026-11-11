@@ -81,6 +81,7 @@ void ED_spacetypes_init()
   ED_spacetype_statusbar();
   ED_spacetype_topbar();
   spreadsheet::register_spacetype();
+  refboard::register_spacetype();
 
   /* Register operator types for screen and all spaces. */
   ED_operatortypes_userpref();

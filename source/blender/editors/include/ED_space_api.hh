@@ -47,6 +47,10 @@ namespace blender::ed::spreadsheet {
 void register_spacetype();
 }
 
+namespace blender::ed::refboard {
+void register_spacetype();
+}
+
 /** \} */
 
 /* -------------------------------------------------------------------- */

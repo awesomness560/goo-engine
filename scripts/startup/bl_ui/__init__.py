@@ -7,6 +7,7 @@
 # support reloading sub-modules
 if "bpy" in locals():
     from importlib import reload
+
     _modules_loaded[:] = [reload(val) for val in _modules_loaded]
     del reload
 
@@ -61,13 +62,11 @@ _modules = [
     "properties_world",
     "properties_collection",
     "generic_ui_list",
-
     # Generic Space Modules
     #
     # Depends on DNA_WORKSPACE_TOOL (C define).
     "space_toolsystem_common",
     "space_toolsystem_toolbar",
-
     "space_clip",
     "space_console",
     "space_dopesheet",
@@ -81,6 +80,7 @@ _modules = [
     "space_properties",
     "space_sequencer",
     "space_spreadsheet",
+    "space_refboard",
     "space_statusbar",
     "space_text",
     "space_time",
@@ -88,7 +88,6 @@ _modules = [
     "space_userpref",
     "space_view3d",
     "space_view3d_toolbar",
-
     # XXX, keep last so panels show after all other tool options.
     "properties_workspace",
 ]
@@ -108,11 +107,13 @@ del _namespace
 @bpy.app.handlers.persistent
 def translation_update(_):
     from .properties_output import RENDER_PT_format
+
     RENDER_PT_format._frame_rate_args_prev = None
 
 
 def register():
     from bpy.utils import register_class
+
     for cls in classes:
         register_class(cls)
     for mod in _modules_loaded:
@@ -134,8 +135,8 @@ def register():
         import addon_utils
 
         items = [
-            ('All', "All", "All Add-ons"),
-            ('User', "User", "All Add-ons Installed by User"),
+            ("All", "All", "All Add-ons"),
+            ("User", "User", "All Add-ons Installed by User"),
         ]
 
         items_unique = set()
@@ -150,7 +151,7 @@ def register():
     WindowManager.addon_search = StringProperty(
         name="Filter",
         description="Filter by add-on name, author & category",
-        options={'TEXTEDIT_UPDATE'},
+        options={"TEXTEDIT_UPDATE"},
     )
     WindowManager.addon_filter = EnumProperty(
         items=addon_filter_items,
@@ -160,18 +161,24 @@ def register():
 
     # These items are static but depend on the version cycle.
     items = [
-        ('OFFICIAL', "Official", "Officially supported"),
-        ('COMMUNITY', "Community", "Maintained by community developers"),
+        ("OFFICIAL", "Official", "Officially supported"),
+        ("COMMUNITY", "Community", "Maintained by community developers"),
     ]
     if bpy.app.version_cycle == "alpha":
-        items.append(('TESTING', "Testing", "Newly contributed scripts (excluded from release builds)"))
+        items.append(
+            (
+                "TESTING",
+                "Testing",
+                "Newly contributed scripts (excluded from release builds)",
+            )
+        )
 
     WindowManager.addon_support = EnumProperty(
         items=items,
         name="Support",
         description="Display support level",
-        default={'OFFICIAL', 'COMMUNITY'},
-        options={'ENUM_FLAG'},
+        default={"OFFICIAL", "COMMUNITY"},
+        options={"ENUM_FLAG"},
     )
     del items
 
@@ -182,6 +189,7 @@ def register():
 
 def unregister():
     from bpy.utils import unregister_class
+
     for mod in reversed(_modules_loaded):
         for cls in reversed(mod.classes):
             if cls.is_registered:
@@ -195,6 +203,7 @@ def unregister():
     except ValueError:
         pass
 
+
 # Define a default UIList, when a list does not need any custom drawing...
 # Keep in sync with its #defined name in UI_interface.hh
 
@@ -202,7 +211,9 @@ def unregister():
 class UI_UL_list(bpy.types.UIList):
     # These are common filtering or ordering operations (same as the default C ones!).
     @staticmethod
-    def filter_items_by_name(pattern, bitflag, items, propname="name", flags=None, reverse=False):
+    def filter_items_by_name(
+        pattern, bitflag, items, propname="name", flags=None, reverse=False
+    ):
         """
         Set FILTER_ITEM for items which name matches filter_name one (case-insensitive).
         pattern is the filtering pattern.
@@ -221,7 +232,9 @@ class UI_UL_list(bpy.types.UIList):
             flags = [0] * len(items)
 
         # Implicitly add heading/trailing wildcards.
-        pattern_regex = re.compile(fnmatch.translate("*" + pattern + "*"), re.IGNORECASE)
+        pattern_regex = re.compile(
+            fnmatch.translate("*" + pattern + "*"), re.IGNORECASE
+        )
 
         for i, item in enumerate(items):
             name = getattr(item, propname, None)
