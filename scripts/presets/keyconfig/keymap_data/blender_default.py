@@ -3590,6 +3590,27 @@ def km_spreadsheet_generic(params):
 
     return keymap
 
+# ------------------------------------------------------------------------------
+# Editor (Ref Board)
+
+def km_refboard(params):
+    items = []
+    keymap = (
+        "Ref Board",
+        {"space_type": 'REFBOARD', "region_type": 'WINDOW'},
+        {"items": items},
+    )
+
+    items.extend([
+        ("refboard.view_reset", {"type": 'HOME', "value" : 'PRESS'}, None),
+        ("wm.call_menu", {"type": 'A', "value": 'PRESS', "shift": True},
+            {"properties": [("name", 'REFBOARD_MT_add')]}),
+        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'PRESS'}, None),
+        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'PRESS', "shift": True},
+            {"properties": [("extend", True)]}),
+    ])
+
+    return keymap
 
 # ------------------------------------------------------------------------------
 # Animation
@@ -8311,6 +8332,8 @@ def generate_keymaps(params=None):
         km_clip_editor(params),
         km_clip_graph_editor(params),
         km_clip_dopesheet_editor(params),
+        #Refboard
+        km_refboard(params),
 
         # Animation.
         km_frames(params),

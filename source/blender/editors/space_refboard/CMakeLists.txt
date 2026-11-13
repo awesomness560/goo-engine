@@ -11,6 +11,9 @@ set(INC_SYS
 set(SRC
   space_refboard.cc
   refboard_ops.cc
+  refboard_select.cc
+  refboard_draw.cc
+  refboard_board.cc
   refboard_intern.hh
 )
 

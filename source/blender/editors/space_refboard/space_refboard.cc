@@ -13,8 +13,6 @@
 #include "DNA_windowmanager_types.h"
 #include "MEM_guardedalloc.h"
 
-#include "GPU_immediate.hh"
-
 #include "BLI_listbase.h"
 #include "BLI_string.h"
 
@@ -31,6 +29,7 @@
 
 #include "UI_view2d.hh"
 #include "WM_api.hh"
+#include "WM_keymap.hh"
 #include "WM_types.hh"
 
 #include "refboard_intern.hh"
@@ -110,6 +109,34 @@ static void refboard_blend_write(BlendWriter *writer, SpaceLink *sl)
   BLO_write_struct(writer, SpaceRefBoard, sl);
 }
 
+static void refboard_keymap(wmKeyConfig *keyconf)
+{
+  WM_keymap_ensure(keyconf, "Ref Board", SPACE_REFBOARD, RGN_TYPE_WINDOW);
+}
+
+/** \} */
+
+/* -------------------------------------------------------------------- */
+/** \name Helper functions
+ * * \{ */
+
+SpaceRefBoard_Runtime &ensure_runtime(SpaceRefBoard &srb)
+{
+  if (srb.runtime == nullptr) {
+    srb.runtime = MEM_new<SpaceRefBoard_Runtime>(__func__);
+  }
+  return *srb.runtime;
+}
+
+SpaceRefBoard *refboard_space(const bContext *C)
+{
+  ScrArea *area = CTX_wm_area(C);
+  if (area && area->spacetype == SPACE_REFBOARD) {
+    return static_cast<SpaceRefBoard *>(area->spacedata.first);
+  }
+  return nullptr;
+}
+
 /** \} */
 
 /* -------------------------------------------------------------------- */
@@ -131,6 +158,11 @@ static void refboard_header_region_init(wmWindowManager * /*wm*/, ARegion *regio
 static void refboard_main_region_draw(const bContext *C, ARegion *region)
 {
   View2D *v2d = &region->v2d;
+  SpaceRefBoard *refboard = refboard_space(C);
+  if (refboard == nullptr) {
+    return;
+  }
+  const SpaceRefBoard_Runtime &current_runtime = ensure_runtime(*refboard);
 
   // Set theme to node editor
   bThemeState theme_state;
@@ -141,28 +173,32 @@ static void refboard_main_region_draw(const bContext *C, ARegion *region)
 
   UI_view2d_view_ortho(v2d);
 
+  // Draw start
   const int grid_levels = UI_GetThemeValueType(TH_NODE_GRID_LEVELS, SPACE_NODE);
   UI_view2d_dot_grid_draw(v2d, TH_GRID, (20.0f * UI_SCALE_FAC), grid_levels);
 
-  uint pos = GPU_vertformat_attr_add(immVertexFormat(), "pos", GPU_COMP_F32, 2, GPU_FETCH_FLOAT);
-  immBindBuiltinProgram(GPU_SHADER_3D_UNIFORM_COLOR);
+  draw_board(current_runtime.board);
 
-  immUniformColor4f(0.4f, 1.0f, 0.6f, 1.0f);
-  immRectf(pos, 200.0f, 200.0f, 400.0f, 400.0f);
+  // Draw end
 
   UI_view2d_view_restore(C);
 
   UI_Theme_Restore(&theme_state);
 }
 
-static void refboard_main_region_init(wmWindowManager * /* wm */, ARegion *region)
+static void refboard_main_region_init(wmWindowManager *wm, ARegion *region)
 {
   UI_view2d_region_reinit(&region->v2d, V2D_COMMONVIEW_CUSTOM, region->winx, region->winy);
+  wmKeyMap *keymap = WM_keymap_ensure(
+      wm->defaultconf, "Ref Board", SPACE_REFBOARD, RGN_TYPE_WINDOW);
+  WM_event_add_keymap_handler_v2d_mask(&region->runtime->handlers, keymap);
 }
 
 static void refboard_operatortypes()
 {
   WM_operatortype_append(REFBOARD_OT_view_reset);
+  WM_operatortype_append(REFBOARD_OT_add_rect);
+  WM_operatortype_append(REFBOARD_OT_select);
 }
 
 /** \} */
@@ -184,6 +220,7 @@ void register_spacetype()
   st->blend_read_data = refboard_blend_read_data;
   st->blend_write = refboard_blend_write;
   st->operatortypes = refboard_operatortypes;
+  st->keymap = refboard_keymap;
 
   /* Main region. */
   ARegionType *art = MEM_cnew<ARegionType>("refboard main region");
