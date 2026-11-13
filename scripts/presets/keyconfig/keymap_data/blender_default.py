@@ -3605,9 +3605,16 @@ def km_refboard(params):
         ("refboard.view_reset", {"type": 'HOME', "value" : 'PRESS'}, None),
         ("wm.call_menu", {"type": 'A', "value": 'PRESS', "shift": True},
             {"properties": [("name", 'REFBOARD_MT_add')]}),
-        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'PRESS'}, None),
-        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'PRESS', "shift": True},
+        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'CLICK'}, None),
+        ("refboard.select", {"type": 'LEFTMOUSE', "value": 'CLICK', "shift": True},
             {"properties": [("extend", True)]}),
+        ("refboard.select_box", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG'},
+            {"properties": [("tweak", True), ("mode", 'SET')]}),
+        ("refboard.select_box", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG', "shift": True},
+            {"properties": [("tweak", True), ("mode", 'ADD')]}),
+        ("refboard.select_box", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG', "ctrl": True},
+            {"properties": [("tweak", True), ("mode", 'SUB')]}),
+       ("refboard.select_box", {"type": 'B', "value": 'PRESS'}, None),
     ])
 
     return keymap

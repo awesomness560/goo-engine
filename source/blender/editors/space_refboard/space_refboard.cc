@@ -112,6 +112,12 @@ static void refboard_blend_write(BlendWriter *writer, SpaceLink *sl)
 static void refboard_keymap(wmKeyConfig *keyconf)
 {
   WM_keymap_ensure(keyconf, "Ref Board", SPACE_REFBOARD, RGN_TYPE_WINDOW);
+
+  // Box select give default Blender keymap
+  wmKeyMap *gesture_box = WM_modalkeymap_find(keyconf, "Gesture Box");
+  if (gesture_box) {
+    WM_modalkeymap_assign(gesture_box, "REFBOARD_OT_select_box");
+  }
 }
 
 /** \} */
@@ -199,6 +205,7 @@ static void refboard_operatortypes()
   WM_operatortype_append(REFBOARD_OT_view_reset);
   WM_operatortype_append(REFBOARD_OT_add_rect);
   WM_operatortype_append(REFBOARD_OT_select);
+  WM_operatortype_append(REFBOARD_OT_select_box);
 }
 
 /** \} */

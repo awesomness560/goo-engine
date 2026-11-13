@@ -27,13 +27,15 @@ namespace blender::ed::refboard {
 void REFBOARD_OT_view_reset(wmOperatorType *ot);
 void REFBOARD_OT_add_rect(wmOperatorType *ot);
 void REFBOARD_OT_select(wmOperatorType *ot);
+void REFBOARD_OT_select_box(wmOperatorType *ot);
 
 void draw_board(const Board &board);
 bool refboard_poll(bContext *C);
-float2 region_to_board(const ARegion &region, const int mval[2]);
+float2 region_to_board(const ARegion &region, float2 point);
 void deselect_all(Board &board);
 
 Item *find_item_at(Board &board, float2 position);
+rctf item_bounds(const Item &item);
 
 // Makes sure runtime exists (if not allocate it)
 SpaceRefBoard_Runtime &ensure_runtime(SpaceRefBoard &srb);

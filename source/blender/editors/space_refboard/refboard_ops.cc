@@ -22,10 +22,10 @@ bool refboard_poll(bContext *C)
 }
 
 // Turn the region coords into coords the board understands
-float2 region_to_board(const ARegion &region, const int mval[2])
+float2 region_to_board(const ARegion &region, float2 point)
 {
   float view_x = 0.0f, view_y = 0.0f;
-  UI_view2d_region_to_view(&region.v2d, mval[0], mval[1], &view_x, &view_y);
+  UI_view2d_region_to_view(&region.v2d, point.x, point.y, &view_x, &view_y);
   float2 coords = {view_x, view_y};
   return view_to_board(coords);
 }
@@ -75,7 +75,7 @@ static int add_rect_invoke(bContext *C, wmOperator *op, const wmEvent *event)
 {
   ARegion *region = CTX_wm_region(C);
 
-  float2 coords = region_to_board(*region, event->mval);
+  float2 coords = region_to_board(*region, float2(event->mval[0], event->mval[1]));
   RNA_float_set_array(op->ptr, "location", coords);
   return add_rect_exec(C, op);
 }
