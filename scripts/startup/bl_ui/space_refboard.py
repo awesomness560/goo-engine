@@ -38,6 +38,7 @@ class REFBOARD_MT_add(Menu):
         layout = self.layout
         layout.operator_context = "INVOKE_REGION_WIN"
         layout.operator("refboard.add_rect", text="Rectangle", icon="MESH_PLANE")
+        layout.operator("refboard.add_image", text="Image", icon="IMAGE_DATA")
 
 
 classes = (

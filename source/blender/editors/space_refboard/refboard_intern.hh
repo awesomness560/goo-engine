@@ -28,14 +28,22 @@ void REFBOARD_OT_view_reset(wmOperatorType *ot);
 void REFBOARD_OT_add_rect(wmOperatorType *ot);
 void REFBOARD_OT_select(wmOperatorType *ot);
 void REFBOARD_OT_select_box(wmOperatorType *ot);
+void REFBOARD_OT_delete(wmOperatorType *ot);
+void REFBOARD_OT_move(wmOperatorType *ot);
+void REFBOARD_OT_scale(wmOperatorType *ot);
+void REFBOARD_OT_add_image(wmOperatorType *ot);
 
-void draw_board(const Board &board);
+void draw_board(const Board &board, const bContext *C);
 bool refboard_poll(bContext *C);
 float2 region_to_board(const ARegion &region, float2 point);
 void deselect_all(Board &board);
+void remove_selected(Board &board);
+bool has_selected(const Board &board);
 
 Item *find_item_at(Board &board, float2 position);
 rctf item_bounds(const Item &item);
+Item *find_item_by_id(Board &board, int id);
+Board *board_from_context(const bContext *C);
 
 // Makes sure runtime exists (if not allocate it)
 SpaceRefBoard_Runtime &ensure_runtime(SpaceRefBoard &srb);

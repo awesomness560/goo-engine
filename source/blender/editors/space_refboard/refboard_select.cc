@@ -160,4 +160,54 @@ void REFBOARD_OT_select_box(wmOperatorType *ot)
   RNA_def_property_flag(prop, PROP_SKIP_SAVE);
 }
 
+static int delete_exec(bContext *C, wmOperator * /*op*/)
+{
+  SpaceRefBoard *refboard = refboard_space(C);
+  if (refboard == nullptr) {
+    return OPERATOR_CANCELLED;
+  }
+  SpaceRefBoard_Runtime &runtime = ensure_runtime(*refboard);
+
+  remove_selected(runtime.board);
+  ED_region_tag_redraw(CTX_wm_region(C));
+  return OPERATOR_FINISHED;
+}
+
+static bool delete_poll(bContext *C)
+{
+  // Does it even exist?
+  if (!refboard_poll(C)) {
+    return false;
+  }
+
+  SpaceRefBoard *refboard = refboard_space(C);
+  // Do we have a refboard?
+  if (refboard == nullptr) {
+    return false;
+  }
+
+  SpaceRefBoard_Runtime *runtime = refboard->runtime;
+  // Does the runtime exist yet?
+  if (runtime == nullptr) {
+    return false;
+  }
+
+  // Have you selected anything?
+  if (!has_selected(runtime->board)) {
+    CTX_wm_operator_poll_msg_set(C, "No items selected");
+    return false;
+  }
+  return true;
+}
+
+void REFBOARD_OT_delete(wmOperatorType *ot)
+{
+  ot->name = "Delete item";
+  ot->idname = "REFBOARD_OT_delete";
+  ot->description = "Delete selected items";
+
+  ot->exec = delete_exec;
+  ot->poll = delete_poll;
+}
+
 }  // namespace blender::ed::refboard

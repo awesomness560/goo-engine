@@ -143,6 +143,13 @@ SpaceRefBoard *refboard_space(const bContext *C)
   return nullptr;
 }
 
+Board *board_from_context(const bContext *C)
+{
+  SpaceRefBoard *refboard = refboard_space(C);
+  SpaceRefBoard_Runtime &runtime = ensure_runtime(*refboard);
+  return &runtime.board;
+}
+
 /** \} */
 
 /* -------------------------------------------------------------------- */
@@ -183,7 +190,7 @@ static void refboard_main_region_draw(const bContext *C, ARegion *region)
   const int grid_levels = UI_GetThemeValueType(TH_NODE_GRID_LEVELS, SPACE_NODE);
   UI_view2d_dot_grid_draw(v2d, TH_GRID, (20.0f * UI_SCALE_FAC), grid_levels);
 
-  draw_board(current_runtime.board);
+  draw_board(current_runtime.board, C);
 
   // Draw end
 
@@ -206,6 +213,10 @@ static void refboard_operatortypes()
   WM_operatortype_append(REFBOARD_OT_add_rect);
   WM_operatortype_append(REFBOARD_OT_select);
   WM_operatortype_append(REFBOARD_OT_select_box);
+  WM_operatortype_append(REFBOARD_OT_delete);
+  WM_operatortype_append(REFBOARD_OT_move);
+  WM_operatortype_append(REFBOARD_OT_scale);
+  WM_operatortype_append(REFBOARD_OT_add_image);
 }
 
 /** \} */

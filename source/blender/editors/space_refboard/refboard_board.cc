@@ -1,12 +1,15 @@
 #include "refboard_board.hh"
+#include "BLI_math_vector.hh"
 #include "BLI_math_vector_types.hh"
 #include "BLI_rect.h"
 #include "DNA_vec_types.h"
+
 namespace blender::ed::refboard {
 Item &add_item(Board &board, float2 position)
 {
   Item item;
   item.position = position;
+  item.id = board.next_id;
   board.items.append(item);
   board.next_id++;
   return board.items[board.next_id - 1];
@@ -14,7 +17,7 @@ Item &add_item(Board &board, float2 position)
 
 rctf item_bounds(const Item &item)
 {
-  const float2 half = item.size * 0.5f;
+  const float2 half = item.size * math::abs(item.scale) * 0.5f;
   const float2 min = item.position - half;
   const float2 max = item.position + half;
 
@@ -38,11 +41,37 @@ Item *find_item_at(Board &board, float2 position)
   return nullptr;
 }
 
+Item *find_item_by_id(Board &board, int id)
+{
+  for (Item &item : board.items) {
+    if (item.id == id) {
+      return &item;
+    }
+  }
+  return nullptr;
+}
+
 // Exactly as it sounds..
 void deselect_all(Board &board)
 {
   for (Item &item : board.items) {
     item.isSelected = false;
   }
+}
+
+void remove_selected(Board &board)
+{
+  board.items.remove_if([](const Item &i) { return i.isSelected; });
+}
+
+// Is anything selected
+bool has_selected(const Board &board)
+{
+  for (const Item item : board.items) {
+    if (item.isSelected) {
+      return true;
+    }
+  }
+  return false;
 }
 }  // namespace blender::ed::refboard

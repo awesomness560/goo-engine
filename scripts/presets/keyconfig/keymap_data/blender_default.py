@@ -3614,7 +3614,12 @@ def km_refboard(params):
             {"properties": [("tweak", True), ("mode", 'ADD')]}),
         ("refboard.select_box", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG', "ctrl": True},
             {"properties": [("tweak", True), ("mode", 'SUB')]}),
-       ("refboard.select_box", {"type": 'B', "value": 'PRESS'}, None),
+        ("refboard.select_box", {"type": 'B', "value": 'PRESS'}, None),
+        ("refboard.delete", {"type": 'X', "value": 'PRESS'}, None),
+        ("refboard.move", {"type": 'G', "value": 'PRESS'}, None),
+        ("refboard.move", {"type": 'LEFTMOUSE', "value": 'CLICK_DRAG'},
+            {"properties": [("tweak", True)]}),
+        ("refboard.scale", {"type": 'S', "value": 'PRESS'}, None),
     ])
 
     return keymap

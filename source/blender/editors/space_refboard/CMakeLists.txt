@@ -15,6 +15,7 @@ set(SRC
   refboard_draw.cc
   refboard_board.cc
   refboard_intern.hh
+  refboard_transform.cc
 )
 
 set(LIB
@@ -23,6 +24,7 @@ set(LIB
   PRIVATE bf::blenloader
   PRIVATE bf::dna
   PRIVATE bf::gpu
+  PRIVATE bf::imbuf
   PRIVATE bf::intern::guardedalloc
   PRIVATE bf::windowmanager
 )
