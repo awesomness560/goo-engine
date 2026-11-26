@@ -3,6 +3,7 @@
 set(INC
   ../include
   ../../makesrna
+  ../io
 )
 
 set(INC_SYS

@@ -14,6 +14,7 @@
 #include "WM_api.hh"
 #include "WM_types.hh"
 #include "intern/rna_internal_types.hh"
+#include "io_utils.hh"
 #include "refboard_intern.hh"
 #include <cfloat>
 
@@ -106,23 +107,34 @@ void REFBOARD_OT_add_rect(wmOperatorType *ot)
   RNA_def_property_flag(prop, PROP_SKIP_SAVE);
 }
 
-static int add_image_exec(bContext *C, wmOperator *op)
+// Helpers
+static Item *add_image_item(Board &board, Main *bmain, const char *filepath, float2 position)
 {
-  // Read filepath
-  char filepath[FILE_MAX];
-  RNA_string_get(op->ptr, "filepath", filepath);
-
-  // Load image
-  Image *image = BKE_image_load_exists(CTX_data_main(C), filepath);
+  Image *image = BKE_image_load_exists(bmain, filepath);
   if (image == nullptr) {
-    BKE_reportf(op->reports, RPT_ERROR, "Cannot read image at %s", filepath);
-    return OPERATOR_CANCELLED;
+    return nullptr;
   }
 
   id_fake_user_set(&image->id);  // so that blender doesn't delete
 
+  // Set width and height
   int width, height;
   BKE_image_get_size(image, nullptr, &width, &height);
+
+  // Add the item
+  Item &item = add_item(board, position);
+  item.image = image;
+  item.size = float2(float(width), float(height));
+  return &item;
+}
+
+// Add Image
+
+static int add_image_exec(bContext *C, wmOperator *op)
+{
+  // Read filepaths
+  const Vector<std::string> paths = io::paths_from_operator_properties(op->ptr);
+  Main *bmain = CTX_data_main(C);
 
   // Grab the coords
   float2 coords = {0, 0};
@@ -133,10 +145,27 @@ static int add_image_exec(bContext *C, wmOperator *op)
   if (board == nullptr) {  // Sanity check
     return OPERATOR_CANCELLED;
   }
-  // Add the item
-  Item &item = add_item(*board, coords);
-  item.image = image;
-  item.size = float2(float(width), float(height));
+
+  deselect_all(*board);
+
+  float x = coords.x;
+  bool was_anything_added = false;
+  for (const std::string &filepath : paths) {
+    Item *item = add_image_item(*board, bmain, filepath.c_str(), coords);
+    if (item == nullptr) {
+      BKE_reportf(op->reports, RPT_WARNING, "Cannot read image at %s", filepath.c_str());
+      continue;
+    }
+    item->isSelected = true;
+    item->position.x = x + item->size.x * 0.5f;
+    x += item->size.x + 20.0f;
+    was_anything_added = true;
+  }
+
+  if (was_anything_added == false) {
+    return OPERATOR_CANCELLED;
+  }
+
   ED_region_tag_redraw(CTX_wm_region(C));
   return OPERATOR_FINISHED;
 }
@@ -173,7 +202,8 @@ void REFBOARD_OT_add_image(wmOperatorType *ot)
                                  FILE_TYPE_FOLDER | FILE_TYPE_IMAGE, /* show folders and images */
                                  FILE_SPECIAL,
                                  FILE_OPENFILE,
-                                 WM_FILESEL_FILEPATH | WM_FILESEL_RELPATH,
+                                 WM_FILESEL_FILEPATH | WM_FILESEL_RELPATH | WM_FILESEL_DIRECTORY |
+                                     WM_FILESEL_FILES,
                                  FILE_DEFAULTDISPLAY,
                                  FILE_SORT_DEFAULT);
 
