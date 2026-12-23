@@ -115,6 +115,7 @@ static Item *add_image_item(Board &board, Main *bmain, const char *filepath, flo
     return nullptr;
   }
 
+  id_us_min(&image->id);         // so only 1 user not 2
   id_fake_user_set(&image->id);  // so that blender doesn't delete
 
   // Set width and height

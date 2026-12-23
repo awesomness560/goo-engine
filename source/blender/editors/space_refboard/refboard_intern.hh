@@ -39,6 +39,7 @@ float2 region_to_board(const ARegion &region, float2 point);
 void deselect_all(Board &board);
 void remove_selected(Board &board);
 bool has_selected(const Board &board);
+bool board_uses_image(const Board &board, const Image *image);
 
 Item *find_item_at(Board &board, float2 position);
 rctf item_bounds(const Item &item);

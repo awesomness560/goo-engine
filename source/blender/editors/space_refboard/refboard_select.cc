@@ -1,5 +1,7 @@
 #include "BKE_context.hh"
+#include "BKE_lib_id.hh"
 #include "BLI_rect.h"
+#include "BLI_set.hh"
 #include "DNA_windowmanager_types.h"
 #include "ED_screen.hh"
 #include "ED_select_utils.hh"
@@ -160,6 +162,17 @@ void REFBOARD_OT_select_box(wmOperatorType *ot)
   RNA_def_property_flag(prop, PROP_SKIP_SAVE);
 }
 
+void REFBOARD_OT_select_all(wmOperatorType *ot)
+{
+  ot->name = "Select all";
+  ot->idname = "REFBOARD_OT_select_all";
+  ot->description = "Select all items on the board";
+
+  ot->poll = refboard_poll;
+
+  WM_operator_properties_select_all(ot);
+}
+
 static int delete_exec(bContext *C, wmOperator * /*op*/)
 {
   SpaceRefBoard *refboard = refboard_space(C);
@@ -168,7 +181,23 @@ static int delete_exec(bContext *C, wmOperator * /*op*/)
   }
   SpaceRefBoard_Runtime &runtime = ensure_runtime(*refboard);
 
+  // Collect images
+  Set<Image *> images;
+  for (const Item &item : runtime.board.items) {
+    Image *image = item.image;
+    if (item.isSelected && image != nullptr) {
+      images.add(image);
+    }
+  }
+
   remove_selected(runtime.board);
+
+  // Remove fake user?
+  for (Image *image : images) {
+    if (!board_uses_image(runtime.board, image)) {
+      id_fake_user_clear(&image->id);
+    }
+  }
   ED_region_tag_redraw(CTX_wm_region(C));
   return OPERATOR_FINISHED;
 }

@@ -12,7 +12,7 @@ Item &add_item(Board &board, float2 position)
   item.id = board.next_id;
   board.items.append(item);
   board.next_id++;
-  return board.items[board.next_id - 1];
+  return board.items.last();
 }
 
 rctf item_bounds(const Item &item)
@@ -62,6 +62,16 @@ void deselect_all(Board &board)
 void remove_selected(Board &board)
 {
   board.items.remove_if([](const Item &i) { return i.isSelected; });
+}
+
+bool board_uses_image(const Board &board, const Image *image)
+{
+  for (const Item &item : board.items) {
+    if (item.image == image) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // Is anything selected
